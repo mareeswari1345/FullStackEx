@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KCET Learning - JS Quiz</title>
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body {
+            background: #eef3f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .quiz-box {
+            width: 550px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .quiz-header {
+            background: #1e88e5;
+            color: #fff;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .quiz-body {
+            padding: 20px;
+        }
+
+        .options label {
+            display: block;
+            padding: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .options input {
+            margin-right: 10px;
+        }
+
+        .buttons {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #prevBtn {
+            background: #9e9e9e;
+            color: #fff;
+        }
+
+        #nextBtn {
+            background: #4caf50;
+            color: #fff;
+        }
+
+        #result {
+            display: none;
+            padding: 30px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+
+    <div class="quiz-header">
+        <span>JS Quiz</span>
+        <span id="total">Total Questions: 10</span>
+    </div>
+
+    <div class="quiz-body" id="quiz">
+        <h3 id="qno"></h3>
+        <p id="question"></p>
+
+        <div class="options" id="options"></div>
+
+        <div class="buttons">
+            <button id="prevBtn">Previous</button>
+            <button id="nextBtn">Next</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <h2>Quiz Completed 🎉</h2>
+        <p id="scoreText"></p>
+        <button onclick="location.reload()">Restart Quiz</button>
+    </div>
+
+</div>
+
+<script>
+$(document).ready(function () {
+
+    const questions = [
+        { q: "Inside which HTML element do we put JavaScript?", o: ["<script>", "<javascript>", "<js>", "<scripting>"], a: 0 },
+        { q: "Which keyword declares a variable in JavaScript?", o: ["var", "int", "string", "float"], a: 0 },
+        { q: "Which symbol is used for comments?", o: ["//", "<!-- -->", "**", "##"], a: 0 },
+        { q: "Which method writes to the browser?", o: ["document.write()", "console.log()", "alert()", "window.print()"], a: 0 },
+        { q: "Which operator compares value & type?", o: ["==", "=", "===", "!="], a: 2 },
+        { q: "Which function converts string to integer?", o: ["parseInt()", "parse()", "Number()", "int()"], a: 0 },
+        { q: "Which event occurs on button click?", o: ["onload", "onclick", "onchange", "onmouseover"], a: 1 },
+        { q: "Which company developed JavaScript?", o: ["Google", "Netscape", "Microsoft", "IBM"], a: 1 },
+        { q: "Which loop runs at least once?", o: ["for", "while", "do-while", "foreach"], a: 2 },
+        { q: "Which is NOT a JS data type?", o: ["String", "Boolean", "Float", "Undefined"], a: 2 }
+    ];
+
+    let index = 0;
+    let answers = [];
+
+    function loadQuestion() {
+        $("#quiz").hide().fadeIn(300);
+
+        $("#qno").text(`Question ${index + 1}`);
+        $("#question").text(questions[index].q);
+        $("#options").empty();
+
+        $.each(questions[index].o, function (i, opt) {
+            let checked = answers[index] === i ? "checked" : "";
+            $("#options").append(`
+                <label>
+                    <input type="radio" name="option" value="${i}" ${checked}>
+                    ${opt}
+                </label>
+            `);
+        });
+
+        $("#prevBtn").toggle(index > 0);
+        $("#nextBtn").text(index === questions.length - 1 ? "Submit" : "Next");
+    }
+
+    loadQuestion();
+
+    $("#nextBtn").click(function () {
+        let selected = $("input[name='option']:checked").val();
+
+        if (selected === undefined) {
+            alert("Please select an answer!");
+            return;
+        }
+
+        answers[index] = parseInt(selected);
+
+        if (index === questions.length - 1) {
+            let score = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (answers[i] === questions[i].a) score++;
+            }
+            $("#quiz").hide();
+            $("#result").fadeIn();
+            $("#scoreText").text(`You scored ${score} out of 10`);
+        } else {
+            index++;
+            loadQuestion();
+        }
+    });
+
+    $("#prevBtn").click(function () {
+        index--;
+        loadQuestion();
+    });
+
+});
+</script>
+
+</body>
+</html>
