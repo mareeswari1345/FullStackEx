@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="todoApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AngularJS To-Do List - Lab Exercise</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 90%;
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.12);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .input-section {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #007bff;
+    }
+
+    button {
+      padding: 12px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .btn-add {
+      background: #007bff;
+      color: white;
+    }
+    .btn-add:hover {
+      background: #0056b3;
+    }
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .filters button {
+      background: #e9ecef;
+      color: #333;
+    }
+    .filters button.active {
+      background: #28a745;
+      color: white;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    li:last-child {
+      border-bottom: none;
+    }
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+    .task-text {
+      font-size: 16px;
+      color: #333;
+    }
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .btn-edit {
+      background: #ffc107;
+      color: black;
+    }
+    .btn-edit:hover {
+      background: #d39e00;
+    }
+    .btn-delete {
+      background: #dc3545;
+      color: white;
+    }
+    .btn-delete:hover {
+      background: #b52a37;
+    }
+    .btn-save {
+      background: #28a745;
+      color: white;
+    }
+    .btn-save:hover {
+      background: #1e7e34;
+    }
+    .btn-cancel {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-cancel:hover {
+      background: #545b62;
+    }
+    .summary {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 14px;
+      color: #555;
+    }
+    .empty-msg {
+      text-align: center;
+      color: #888;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body ng-controller="TodoController">
+  <div class="container">
+    <h1> TaskMasterHub</h1>
+    <div class="input-section">
+      <input type="text"
+             placeholder="Enter a new task..."
+             ng-model="newTask"
+             ng-keypress="checkEnter($event)">
+      <button class="btn-add" ng-click="addTask()">Add</button>
+    </div>
+    <div class="filters">
+      <button ng-class="{active: filterMode==='all'}"
+              ng-click="setFilter('all')">All</button>
+      <button ng-class="{active: filterMode==='completed'}"
+              ng-click="setFilter('completed')">Completed</button>
+      <button ng-class="{active: filterMode==='pending'}"
+              ng-click="setFilter('pending')">Pending</button>
+    </div>
+    <ul>
+      <li ng-repeat="task in filterTasks() track by $index">
+        <div class="task-left">
+          <input type="checkbox" ng-model="task.completed">
+          <span class="task-text"
+                ng-class="{completed: task.completed}"
+                ng-if="!task.editing">
+            {{task.text}}
+          </span>
+          <input type="text"
+                 ng-model="task.text"
+                 ng-if="task.editing">
+        </div>
+        <div>
+          <button class="btn-edit"
+                  ng-if="!task.editing"
+                  ng-click="editTask(task)">
+            Edit
+          </button>
+          <button class="btn-save"
+                  ng-if="task.editing"
+                  ng-click="saveTask(task)">
+            Save
+          </button>
+          <button class="btn-cancel"
+                  ng-if="task.editing"
+                  ng-click="cancelEdit(task)">
+            Cancel
+          </button>
+          <button class="btn-delete"
+                  ng-click="deleteTask($index)">
+            Delete
+          </button>
+        </div>
+      </li>
+    </ul>
+    <div class="empty-msg" ng-if="tasks.length === 0">
+      No tasks yet. Add your first task 😊
+    </div>
+    <div class="summary">
+      Total: <b>{{tasks.length}}</b> |
+      Completed: <b>{{countCompleted()}}</b> |
+      Pending: <b>{{tasks.length - countCompleted()}}</b>
+    </div>
+  </div>
+  <script>
+    var app = angular.module("todoApp", []);
+    app.controller("TodoController", function ($scope) {
+      $scope.tasks = [
+        { text: "Sample Task 1", completed: false, editing: false },
+        { text: "Sample Task 2", completed: true, editing: false }
+      ];
+      $scope.newTask = "";
+      $scope.filterMode = "all";
+      $scope.addTask = function () {
+        if ($scope.newTask.trim() === "") {
+          alert("Please enter a task!");
+          return;
+        }
+        $scope.tasks.push({
+          text: $scope.newTask,
+          completed: false,
+          editing: false
+        });
+        $scope.newTask = "";
+      };
+      $scope.deleteTask = function (index) {
+        $scope.tasks.splice(index, 1);
+      };
+      $scope.editTask = function (task) {
+        task.editing = true;
+        task.oldText = task.text;
+      };
+      $scope.saveTask = function (task) {
+        if (task.text.trim() === "") {
+          alert("Task cannot be empty!");
+          task.text = task.oldText;
+        }
+        task.editing = false;
+      };
+      $scope.cancelEdit = function (task) {
+        task.text = task.oldText;
+        task.editing = false;
+      };
+      $scope.setFilter = function (mode) {
+        $scope.filterMode = mode;
+      };
+      $scope.filterTasks = function () {
+        if ($scope.filterMode === "all") {
+          return $scope.tasks;
+        } else if ($scope.filterMode === "completed") {
+          return $scope.tasks.filter(task => task.completed);
+        } else if ($scope.filterMode === "pending") {
+          return $scope.tasks.filter(task => !task.completed);
+        }
+      };
+      $scope.countCompleted = function () {
+        return $scope.tasks.filter(task => task.completed).length;
+      };
+      $scope.checkEnter = function (event) {
+        if (event.keyCode === 13) {
+          $scope.addTask();
+        }
+      };
+    });
+  </script>
+</body>
+</html>
